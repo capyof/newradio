@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>new.radio — Your Sound. Your Radio.</title>
+    <meta name="description" content="new.radio — Nowoczesna stacja radiowa online. Najlepsze brzmienie, muzyka 24/7 i audycje na żywo.">
+    <meta property="og:title" content="new.radio — Your Sound. Your Radio.">
+    <meta property="og:description" content="Słuchaj new.radio na żywo w najwyższej jakości sound streaming.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #1F1F1F;
+            --bg-secondary: #2A2A2A;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --accent: #FF005E;
+            --accent-glow: rgba(255, 0, 94, 0.35);
+            --accent-light: rgba(255, 0, 94, 0.15);
+            --white: #FFFFFF;
+            --text-muted: #A0A0A0;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(255, 0, 94, 0.4);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-full: 9999px;
+            --font-main: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: radial-gradient(circle at 50% 0%, #2a2a2a 0%, #1f1f1f 70%, #121212 100%);
+            background-attachment: fixed;
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(255, 0, 94, 0) 70%);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+            filter: blur(60px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(31, 31, 31, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 16px 0;
+            transition: background var(--transition-fast);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-svg {
+            height: 36px;
+            width: auto;
+            max-width: 200px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .nav-desktop {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-link {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--white);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            border-radius: var(--radius-full);
+        }
+
+        .btn-header-listen {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-header-listen:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 0, 94, 0.5);
+            background: #ff1a6e;
+        }
+
+        .hamburger-btn {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 8px;
+            z-index: 102;
+        }
+
+        .hamburger-btn span {
+            width: 24px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: all var(--transition-fast);
+        }
+
+        .hamburger-btn.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .hamburger-btn.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger-btn.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(18, 18, 18, 0.95);
+            backdrop-filter: blur(25px);
+            z-index: 101;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+        }
+
+        .mobile-menu.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .mobile-menu .nav-link {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hero-section {
+            padding: 80px 0 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-light);
+            border: 1px solid var(--border-active);
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulseGlow 1.8s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 0, 94, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255, 0, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 0, 94, 0); }
+        }
+
+        .hero-title {
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #B0B0B0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 36px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: var(--accent);
+            color: var(--white);
+            padding: 18px 42px;
+            border-radius: var(--radius-full);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: all var(--transition-fast);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .hero-action-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(255, 0, 94, 0.6);
+            background: #ff1a6e;
+        }
+
+        .player-bar-container {
+            margin: 40px auto 60px;
+            background: var(--bg-card);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 24px;
+            transition: border-color var(--transition-fast);
+        }
+
+        .player-bar-container.playing {
+            border-color: var(--border-active);
+        }
+
+        .player-controls-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-play-main {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            box-shadow: 0 6px 20px var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .btn-play-main:hover {
+            transform: scale(1.06);
+            box-shadow: 0 8px 25px rgba(255, 0, 94, 0.6);
+            background: #ff1a6e;
+        }
+
+        .btn-play-main svg {
+            width: 26px;
+            height: 26px;
+            fill: currentColor;
+        }
+
+        .player-track-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        .cover-art-sm {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .track-text {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .track-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--white);
+        }
+
+        .track-artist {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .player-controls-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-btn {
+            color: var(--text-muted);
+            transition: color var(--transition-fast);
+        }
+
+        .volume-btn:hover {
+            color: var(--white);
+        }
+
+        .volume-slider {
+            -webkit-appearance: none;
+            width: 90px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--white);
+            cursor: pointer;
+            transition: transform var(--transition-fast);
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--accent);
+        }
+
+        .visualizer-box {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 24px;
+            padding: 0 8px;
+        }
+
+        .bar {
+            width: 3px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: height 0.15s ease;
+        }
+
+        .visualizer-box.active .bar {
+            animation: barJump 1s ease-in-out infinite alternate;
+        }
+
+        .visualizer-box.active .bar:nth-child(1) { animation-delay: 0.1s; }
+        .visualizer-box.active .bar:nth-child(2) { animation-delay: 0.3s; }
+        .visualizer-box.active .bar:nth-child(3) { animation-delay: 0.2s; }
+        .visualizer-box.active .bar:nth-child(4) { animation-delay: 0.4s; }
+        .visualizer-box.active .bar:nth-child(5) { animation-delay: 0.15s; }
+
+        @keyframes barJump {
+            0% { height: 4px; }
+            100% { height: 24px; }
+        }
+
+        .section-padding {
+            padding: 50px 0;
+        }
+
+        .section-header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all var(--transition-fast);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: var(--bg-card-hover);
+        }
+
+        .now-playing-card {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .now-playing-cover {
+            width: 180px;
+            height: 180px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .now-playing-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .now-playing-badge {
+            align-self: flex-start;
+        }
+
+        .now-playing-artist {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .now-playing-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--white);
+        }
+
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .schedule-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .schedule-item.active {
+            background: var(--accent-light);
+            border-color: var(--border-active);
+        }
+
+        .schedule-time {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent);
+            width: 70px;
+        }
+
+        .schedule-info {
+            flex: 1;
+            padding: 0 16px;
+        }
+
+        .schedule-show {
+            font-weight: 700;
+            font-size: 0.98rem;
+        }
+
+        .schedule-host {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .schedule-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: var(--accent);
+            color: var(--white);
+            text-transform: uppercase;
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            transition: background var(--transition-fast);
+        }
+
+        .recent-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .recent-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            width: 45px;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .recent-art {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: var(--bg-secondary);
+        }
+
+        .recent-meta {
+            overflow: hidden;
+        }
+
+        .recent-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .recent-artist {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 24px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 4px;
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .share-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            padding: 12px 24px;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+            transition: all var(--transition-fast);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--accent);
+            color: var(--white);
+            padding: 12px 24px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(18, 18, 18, 0.6);
+            padding: 40px 0 30px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-socials a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2col { grid-template-columns: 1fr; }
+            .grid-3col { grid-template-columns: repeat(3, 1fr); }
+            .now-playing-card { flex-direction: column; text-align: center; }
+            .now-playing-badge { align-self: center; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-desktop { display: none; }
+            .hamburger-btn { display: flex; }
+            .grid-3col { grid-template-columns: 1fr; }
+            .player-bar-container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                text-align: center;
+            }
+            .player-controls-left {
+                flex-direction: column;
+                width: 100%;
+            }
+            .player-track-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            .track-text { align-items: center; }
+            .player-controls-right {
+                justify-content: space-between;
+                width: 100%;
+                margin-top: 8px;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .now-playing-cover {
+                width: 140px;
+                height: 140px;
+            }
+            .footer-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .hero-title { font-size: 2.2rem; }
+            .hero-action-btn { width: 100%; }
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glow Effect -->
+    <div class="ambient-glow"></div>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo-container" aria-label="new.radio homepage">
+                <img src="newradio.svg" alt="new.radio" class="logo-svg">
+            </a>
+
+            <nav class="nav-desktop">
+                <a href="#hero" class="nav-link active">Home</a>
+                <a href="#player-section" class="nav-link">Radio</a>
+                <a href="#schedule" class="nav-link">Ramówka</a>
+                <a href="#contact" class="nav-link">Kontakt</a>
+            </nav>
+
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <button class="btn-header-listen" id="btn-header-listen" aria-label="Słuchaj na żywo">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>Listen Live</span>
+                </button>
+
+                <button class="hamburger-btn" id="hamburger-btn" aria-label="Otwórz menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="#hero" class="nav-link mobile-link">Home</a>
+        <a href="#player-section" class="nav-link mobile-link">Radio</a>
+        <a href="#schedule" class="nav-link mobile-link">Ramówka</a>
+        <a href="#contact" class="nav-link mobile-link">Kontakt</a>
+    </div>
+
+    <main>
+        <section class="hero-section" id="hero">
+            <div class="container">
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    <span>LIVE NOW</span>
+                </div>
+                <h1 class="hero-title">new.radio</h1>
+                <p class="hero-subtitle">YOUR SOUND. YOUR RADIO. Najlepsze wyselekcjonowane brzmienia 24/7 w jakości Hi-Fi.</p>
+                
+                <button class="hero-action-btn" id="btn-hero-play" aria-label="Uruchom odtwarzacz radia">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="hero-play-icon">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span id="hero-play-text">LISTEN LIVE</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="container" id="player-section">
+            <div class="player-bar-container" id="player-card">
+                <div class="player-controls-left">
+                    <button class="btn-play-main" id="btn-play-main" aria-label="Odtwarzaj / Pauza">
+                        <svg viewBox="0 0 24 24" id="main-play-icon">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                    </button>
+                    
+                    <div class="player-track-info">
+                        <img src="https://placehold.co/120x120/1f1f1f/FF005E?text=new.radio" alt="Album Cover" class="cover-art-sm" id="player-cover">
+                        <div class="track-text">
+                            <span class="track-title" id="player-title">new.radio Live Stream</span>
+                            <span class="track-artist" id="player-artist">Your Sound. Your Radio.</span>
+                            <span class="player-status-tag" id="player-status">● STREAM READY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equalizer visualizer -->
+                <div class="visualizer-box" id="visualizer">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+
+                <div class="player-controls-right">
+                    <div class="volume-control">
+                        <button class="volume-btn" id="btn-mute" aria-label="Wycisz sound">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="volume-icon">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        </button>
+                        <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.8" aria-label="Głośność">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-padding container">
+            <div class="grid-2col">
+                <!-- Now Playing Spotlight -->
+                <div class="card">
+                    <div class="section-header" style="margin-bottom: 20px;">
+                        <div>
+                            <h2 class="section-title">NOW PLAYING</h2>
+                            <p class="section-subtitle">Aktualnie grany utwór na żywo</p>
+                        </div>
+                    </div>
+
+                    <div class="now-playing-card">
+                        <img src="https://placehold.co/300x300/1f1f1f/FF005E?text=NOW+PLAYING" alt="Now Playing Cover" class="now-playing-cover" id="spotlight-art">
+                        <div class="now-playing-meta">
+                            <div class="hero-badge now-playing-badge">
+                                <span class="pulse-dot"></span>
+                                <span>ON AIR</span>
+                            </div>
+                            <h3 class="now-playing-title" id="spotlight-title">Ładowanie utworu...</h3>
+                            <p class="now-playing-artist" id="spotlight-artist">new.radio Station</p>
+
+                            <div class="share-actions">
+                                <button class="btn-secondary" id="btn-share-track">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="18" cy="5" r="3"></circle>
+                                        <circle cx="6" cy="12" r="3"></circle>
+                                        <circle cx="18" cy="19" r="3"></circle>
+                                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                                    </svg>
+                                    Udostępnij
+                                </button>
+                                <button class="btn-secondary" id="btn-copy-stream">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                    Link streamu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Statistics Cards -->
+                <div style="display: flex; flex-direction: column; gap: 24px;">
+                    <div class="grid-3col">
+                        <div class="card stat-card">
+                            <div class="stat-value" style="color: var(--accent);" id="stat-status">● LIVE</div>
+                            <div class="stat-label">STATUS</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value" id="stat-listeners">--</div>
+                            <div class="stat-label">SŁUCHACZE</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value" style="font-size: 1.6rem; padding-top: 6px;">320k</div>
+                            <div class="stat-label">JAKOŚĆ HI-FI</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick info container -->
+                    <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">Dźwięk nowej generacji</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;">
+                            new.radio to niezależne radio internetowe nadające całą dobę. Odkrywaj nową muzykę, elektroniczne sety oraz unikalne autorskie audycje.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-padding container" id="schedule">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">RAMÓWKA</h2>
+                    <p class="section-subtitle">Plan audycji i programów na dzisiaj</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="schedule-list" id="schedule-container">
+                    <!-- Dynamic schedule items rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <section class="section-padding container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">OSTATNIO GRANE</h2>
+                    <p class="section-subtitle">Historia ostatnich utworów z anteny</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="recent-list" id="recent-container">
+                    <!-- Dynamic track history items rendered via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-inner">
+                <div>
+                    <div class="logo-container" style="margin-bottom: 8px;">
+                        <img src="newradio.svg" alt="new.radio" class="logo-svg">
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Your Sound. Your Radio.</p>
+                </div>
+
+                <div class="footer-socials">
+                    <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+                    <a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
+                    <a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a>
+                    <a href="mailto:kontakt@new.radio">Kontakt</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 new.radio. Wszelkie prawa zastrzeżone.</span>
+                <span>Made for the sound.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Link został skopiowany!</div>
+
+    <!-- Hidden HTML5 Audio Element -->
+    <audio id="audio-player" preload="none"></audio>
+
+    <script>
+        // ============================================================
+        // CONFIGURATION - EDIT YOUR STREAM & AZURACAST API HERE
+        // ============================================================
+        const CONFIG = {
+            // Wklej tutaj bezpośredni link do Twojego streamu audio AzuraCast (lub mp3/aac)
+            streamUrl: "https://newradio.loophole.site/listen/new/radio.mp3", 
+            
+            // Wklej tutaj adres API AzuraCast Now Playing (np. https://twojadomena.pl/api/nowplaying/1)
+            apiUrl: "https://newradio.loophole.site/api/nowplaying/1",
+            
+            stationName: "new.radio",
+            refreshInterval: 8000 // Częstotliwość odświeżania API w ms (np. 8 sekund)
+        };
+
+        // Static Schedule Data (Easy to customize)
+        const SCHEDULE_DATA = [
+            { time: "08:00", title: "Morning Vibe", host: "new.radio Team" },
+            { time: "10:00", title: "Fresh Hits & Beats", host: "new.radio Select" },
+            { time: "13:00", title: "Afternoon Chill", host: "DJ Wave" },
+            { time: "16:00", title: "Drive Time Express", host: "Alex Vance" },
+            { time: "19:00", title: "Electronic Night Session", host: "Guest DJ" },
+            { time: "22:00", title: "Late Night Sounds", host: "Midnight Soundscape" }
+        ];
+
+        let isPlaying = false;
+        let isMuted = false;
+        let lastVolume = 0.8;
+        let apiInterval = null;
+
+        // DOM Element Cache
+        const audio = document.getElementById('audio-player');
+        const btnPlayMain = document.getElementById('btn-play-main');
+        const btnHeroPlay = document.getElementById('btn-hero-play');
+        const btnHeaderListen = document.getElementById('btn-header-listen');
+        const heroPlayText = document.getElementById('hero-play-text');
+        const mainPlayIcon = document.getElementById('main-play-icon');
+        const heroPlayIcon = document.getElementById('hero-play-icon');
+        const volumeSlider = document.getElementById('volume-slider');
+        const btnMute = document.getElementById('btn-mute');
+        const visualizer = document.getElementById('visualizer');
+        const playerCard = document.getElementById('player-card');
+
+        const playerTitle = document.getElementById('player-title');
+        const playerArtist = document.getElementById('player-artist');
+        const playerCover = document.getElementById('player-cover');
+        const playerStatus = document.getElementById('player-status');
+
+        const spotlightTitle = document.getElementById('spotlight-title');
+        const spotlightArtist = document.getElementById('spotlight-artist');
+        const spotlightArt = document.getElementById('spotlight-art');
+
+        const statListeners = document.getElementById('stat-listeners');
+        const statStatus = document.getElementById('stat-status');
+        const recentContainer = document.getElementById('recent-container');
+
+        const toast = document.getElementById('toast');
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        function initPlayer() {
+            audio.volume = parseFloat(volumeSlider.value);
+
+            // Play/Pause button event triggers
+            btnPlayMain.addEventListener('click', togglePlay);
+            btnHeroPlay.addEventListener('click', togglePlay);
+            btnHeaderListen.addEventListener('click', togglePlay);
+
+            // Volume controls
+            volumeSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                audio.volume = val;
+                if (val === 0) {
+                    isMuted = true;
+                } else {
+                    isMuted = false;
+                    lastVolume = val;
+                }
+                updateVolumeUI();
+            });
+
+            btnMute.addEventListener('click', () => {
+                if (isMuted) {
+                    audio.volume = lastVolume || 0.8;
+                    volumeSlider.value = audio.volume;
+                    isMuted = false;
+                } else {
+                    lastVolume = audio.volume;
+                    audio.volume = 0;
+                    volumeSlider.value = 0;
+                    isMuted = true;
+                }
+                updateVolumeUI();
+            });
+
+            // Audio element state events
+            audio.addEventListener('playing', () => {
+                isPlaying = true;
+                updatePlayStateUI();
+            });
+
+            audio.addEventListener('pause', () => {
+                isPlaying = false;
+                updatePlayStateUI();
+            });
+
+            audio.addEventListener('error', () => {
+                isPlaying = false;
+                updatePlayStateUI();
+                showToast("Nie można nawiązać połączenia ze streamem.");
+                playerStatus.textContent = "● BŁĄD POŁĄCZENIA";
+            });
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                if (!audio.src || audio.src === window.location.href) {
+                    audio.src = CONFIG.streamUrl;
+                }
+                playerStatus.textContent = "● ĄCZANIE...";
+                audio.play().catch(() => {
+                    showToast("Błąd odtwarzania streamu.");
+                    playerStatus.textContent = "● BŁĄD STREAMU";
+                });
+            }
+        }
+
+        function updatePlayStateUI() {
+            const playIconSVG = `<polygon points="5 3 19 12 5 21 5 3"></polygon>`;
+            const pauseIconSVG = `<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>`;
+
+            if (isPlaying) {
+                mainPlayIcon.innerHTML = pauseIconSVG;
+                heroPlayIcon.innerHTML = pauseIconSVG;
+                heroPlayText.textContent = "PAUSE RADIO";
+                visualizer.classList.add('active');
+                playerCard.classList.add('playing');
+                playerStatus.textContent = "● LIVE ON AIR";
+            } else {
+                mainPlayIcon.innerHTML = playIconSVG;
+                heroPlayIcon.innerHTML = playIconSVG;
+                heroPlayText.textContent = "LISTEN LIVE";
+                visualizer.classList.remove('active');
+                playerCard.classList.remove('playing');
+                playerStatus.textContent = "● PAUSED";
+            }
+        }
+
+        function updateVolumeUI() {
+            const volIcon = document.getElementById('volume-icon');
+            if (audio.volume === 0 || isMuted) {
+                volIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+            } else if (audio.volume < 0.5) {
+                volIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+            } else {
+                volIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+            }
+        }
+
+        async function fetchNowPlaying() {
+            if (!CONFIG.apiUrl || CONFIG.apiUrl.includes("TU_WKLEJ")) {
+                useFallbackData();
+                return;
+            }
+
+            try {
+                const response = await fetch(CONFIG.apiUrl, { cache: "no-store" });
+                if (!response.ok) throw new Error("API Network response was not ok");
+
+                const data = await response.json();
+                updateTrackMetadata(data);
+            } catch (err) {
+                console.warn("AzuraCast API Fetch fallback active:", err);
+                useFallbackData();
+            }
+        }
+
+        function updateTrackMetadata(data) {
+            // Handle AzuraCast JSON response format
+            const song = data?.now_playing?.song || data?.song;
+            const listeners = data?.listeners?.current ?? data?.listeners?.total ?? "--";
+
+            const title = song?.title || "new.radio Live Stream";
+            const artist = song?.artist || "Your Sound. Your Radio.";
+            const artUrl = song?.art || "https://placehold.co/300x300/1f1f1f/FF005E?text=new.radio";
+
+            // Update DOM Player & Spotlight Track Info
+            playerTitle.textContent = title;
+            playerArtist.textContent = artist;
+            spotlightTitle.textContent = title;
+            spotlightArtist.textContent = artist;
+
+            playerCover.src = artUrl;
+            spotlightArt.src = artUrl;
+
+            // Stats
+            statListeners.textContent = listeners;
+            statStatus.textContent = "● LIVE";
+
+            // Update Song History
+            const history = data?.song_history || [];
+            if (history.length > 0) {
+                renderRecentlyPlayed(history);
+            }
+        }
+
+        function useFallbackData() {
+            playerTitle.textContent = "new.radio Hits & Selection";
+            playerArtist.textContent = "new.radio Live";
+            spotlightTitle.textContent = "new.radio Hits & Selection";
+            spotlightArtist.textContent = "new.radio Live";
+            statListeners.textContent = "128";
+            
+            renderRecentlyPlayed([
+                { played_at: Date.now() / 1000 - 300, song: { title: "Electronic Horizons", artist: "Solar Pulse", art: "" } },
+                { played_at: Date.now() / 1000 - 600, song: { title: "Midnight Echoes", artist: "Aura Sound", art: "" } },
+                { played_at: Date.now() / 1000 - 900, song: { title: "Deep Waves", artist: "Neon Drive", art: "" } },
+                { played_at: Date.now() / 1000 - 1200, song: { title: "Future Rhythm", artist: "Synth City", art: "" } }
+            ]);
+        }
+
+        function renderRecentlyPlayed(tracks) {
+            recentContainer.innerHTML = "";
+            tracks.slice(0, 5).forEach(item => {
+                const date = item.played_at ? new Date(item.played_at * 1000) : new Date();
+                const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const song = item.song || {};
+
+                const div = document.createElement('div');
+                div.className = 'recent-item';
+                div.innerHTML = `
+                    <span class="recent-time">${timeStr}</span>
+                    <img src="${song.art || 'https://placehold.co/80x80/1f1f1f/FF005E?text=MUSIC'}" class="recent-art" alt="Art">
+                    <div class="recent-meta">
+                        <div class="recent-title">${song.title || 'Utwór muzyczny'}</div>
+                        <div class="recent-artist">${song.artist || 'Wykonawca'}</div>
+                    </div>
+                `;
+                recentContainer.appendChild(div);
+            });
+        }
+
+        function renderSchedule() {
+            const scheduleContainer = document.getElementById('schedule-container');
+            scheduleContainer.innerHTML = "";
+
+            const currentHour = new Date().getHours();
+
+            SCHEDULE_DATA.forEach((item, index) => {
+                const itemHour = parseInt(item.time.split(':')[0], 10);
+                const nextHour = SCHEDULE_DATA[index + 1] ? parseInt(SCHEDULE_DATA[index + 1].time.split(':')[0], 10) : 24;
+                
+                const isCurrent = currentHour >= itemHour && currentHour < nextHour;
+
+                const div = document.createElement('div');
+                div.className = `schedule-item ${isCurrent ? 'active' : ''}`;
+                div.innerHTML = `
+                    <span class="schedule-time">${item.time}</span>
+                    <div class="schedule-info">
+                        <div class="schedule-show">${item.title}</div>
+                        <div class="schedule-host">Prowadzący: ${item.host}</div>
+                    </div>
+                    ${isCurrent ? '<span class="schedule-tag">TERAZ</span>' : ''}
+                `;
+                scheduleContainer.appendChild(div);
+            });
+        }
+
+        function initInteractions() {
+            // Mobile Menu Toggle
+            hamburgerBtn.addEventListener('click', () => {
+                hamburgerBtn.classList.toggle('open');
+                mobileMenu.classList.toggle('open');
+            });
+
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburgerBtn.classList.remove('open');
+                    mobileMenu.classList.remove('open');
+                });
+            });
+
+            // Share Actions
+            document.getElementById('btn-share-track').addEventListener('click', () => {
+                const text = `Słucham ${spotlightTitle.textContent} - ${spotlightArtist.textContent} w ${CONFIG.stationName}!`;
+                if (navigator.share) {
+                    navigator.share({
+                        title: CONFIG.stationName,
+                        text: text,
+                        url: window.location.href
+                    }).catch(() => {});
+                } else {
+                    copyToClipboard(window.location.href);
+                    showToast("Link radia został skopiowany!");
+                }
+            });
+
+            document.getElementById('btn-copy-stream').addEventListener('click', () => {
+                copyToClipboard(CONFIG.streamUrl);
+                showToast("Link streamu został skopiowany!");
+            });
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initPlayer();
+            initInteractions();
+            renderSchedule();
+            fetchNowPlaying();
+
+            // Setup polling interval for AzuraCast
+            if (apiInterval) clearInterval(apiInterval);
+            apiInterval = setInterval(fetchNowPlaying, CONFIG.refreshInterval);
+        });
+    </script>
+</body>
+</html>
